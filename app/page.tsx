@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AI_PROVIDERS, FEATURED_SOURCES, RECENT_ITEMS } from "@/lib/site-data";
+import { FEATURED_SOURCES, MVP_STEPS, RECENT_ITEMS } from "@/lib/site-data";
 
 export default function Home() {
   return (
@@ -11,7 +11,7 @@ export default function Home() {
         </Link>
         <nav aria-label="주 메뉴">
           <a href="#sources">데이터 출처</a>
-          <a href="#ai-connect">AI 연결</a>
+          <a href="#roadmap">개발 현황</a>
           <a href="https://github.com/aabbeyroad/ipa_wiki">GitHub</a>
         </nav>
       </header>
@@ -88,25 +88,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="ai-section" id="ai-connect">
-        <div className="ai-intro">
-          <span className="section-kicker light">OPTIONAL AI CONNECTION</span>
-          <h2>원하는 AI를<br />선택해서 연결하세요.</h2>
-          <p>검색은 로그인 없이 이용할 수 있습니다. AI 연결 시 질문과 검색 근거가 선택한 제공자에게 전송됩니다.</p>
+      <section className="focus-section" id="roadmap">
+        <div className="focus-intro">
+          <span className="section-kicker light">PUBLIC SEARCH FIRST</span>
+          <h2>지금은 검색의<br />정확도를 만듭니다.</h2>
+          <p>로그인 없이 공식 공개자료를 찾고, 게시일과 원문을 바로 확인하는 검색 MVP를 먼저 완성합니다.</p>
         </div>
 
-        <div className="provider-list">
-          {AI_PROVIDERS.map((provider) => (
-            <article className="provider-card" key={provider.name}>
-              <div className={`provider-logo ${provider.className}`}>{provider.shortName}</div>
-              <div className="provider-copy">
-                <h3>{provider.name}</h3>
-                <p>{provider.description}</p>
+        <div className="progress-list">
+          {MVP_STEPS.map((step) => (
+            <article className="progress-card" key={step.number}>
+              <div className="step-number">{step.number}</div>
+              <div className="progress-copy">
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
               </div>
-              <button disabled title="공식 API 인증 방식 확정 후 활성화">연결 준비 중</button>
+              <span className={`step-status ${step.statusClass}`}>{step.status}</span>
             </article>
           ))}
-          <p className="provider-note">소비자 구독과 API 사용 권한은 다를 수 있습니다. 공식 인증 방식만 지원합니다.</p>
+          <p className="progress-note">AI 질의응답은 검색 품질 검증 후 별도 단계에서 검토합니다.</p>
         </div>
       </section>
 

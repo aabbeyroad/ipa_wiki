@@ -7,13 +7,13 @@ export const FEATURED_SOURCES = [
 export const RECENT_ITEMS = [
   { category: "새소식", title: "RSS 최신 항목이 이곳에 표시됩니다", description: "공식 피드 수집기 연결 전의 예시 화면입니다.", date: "준비 중" },
   { category: "항만통계", title: "공공데이터 API 동기화 현황", description: "API별 갱신주기와 수집상태를 함께 제공합니다.", date: "준비 중" },
-  { category: "보도자료", title: "원문 링크와 게시일을 보존합니다", description: "AI 답변에서도 근거가 된 원문을 바로 확인할 수 있습니다.", date: "준비 중" },
+  { category: "보도자료", title: "원문 링크와 게시일을 보존합니다", description: "검색 결과에서 공식 원문을 바로 확인할 수 있습니다.", date: "준비 중" },
 ] as const;
 
-export const AI_PROVIDERS = [
-  { name: "ChatGPT", shortName: "O", className: "openai", description: "OpenAI 공식 API 인증 지원 범위 확인 중" },
-  { name: "Gemini", shortName: "✦", className: "gemini", description: "Google AI 또는 Vertex AI 공식 인증 검토 중" },
-  { name: "Claude", shortName: "A", className: "claude", description: "Anthropic 공식 API 인증 지원 범위 확인 중" },
+export const MVP_STEPS = [
+  { number: "01", title: "공식 RSS 수집", description: "16개 피드의 한글 인코딩과 메타데이터를 정규화합니다.", status: "진행 중", statusClass: "active" },
+  { number: "02", title: "통합 검색 색인", description: "제목·본문·분류·게시일을 기준으로 정확한 결과를 제공합니다.", status: "다음 단계", statusClass: "next" },
+  { number: "03", title: "공공데이터 연동", description: "물동량, 선석, 갑문과 운항정보 API를 순차적으로 연결합니다.", status: "예정", statusClass: "planned" },
 ] as const;
 
 export const RSS_SOURCES = [
