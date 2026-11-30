@@ -1,0 +1,21 @@
+version: 1
+base_url: https://www.icpa.or.kr/article/rssFeed.do
+encoding_hint: euc-kr
+sources:
+  - { name: "COE 포토", category: "IPA 소개", board_key: 381 }
+  - { name: "역대 사장", category: "IPA 소개", board_key: 323 }
+  - { name: "역대 사장 활동", category: "IPA 소개", board_key: 196 }
+  - { name: "정보공개 목록", category: "정보공개", board_key: 137 }
+  - { name: "서식 자료실", category: "정보공개", board_key: 234 }
+  - { name: "부서별 첨부자료", category: "정보공개", board_key: 233 }
+  - { name: "제개정 예정 사규", category: "정보공개", board_key: 231 }
+  - { name: "사회공헌 활동", category: "ESG 경영", board_key: 193 }
+  - { name: "인권경영 자료", category: "ESG 경영", board_key: 345 }
+  - { name: "윤리경영 포스터 및 표어", category: "ESG 경영", board_key: 343 }
+  - { name: "반부패청렴자료", category: "ESG 경영", board_key: 211 }
+  - { name: "새소식", category: "모두의 인천항", board_key: 213 }
+  - { name: "항만 자료실", category: "모두의 인천항", board_key: 328 }
+  - { name: "PRESS RELEASE", category: "모두의 인천항", board_key: 217 }
+  - { name: "항만통계", category: "모두의 인천항", board_key: 224 }
+  - { name: "자료집", category: "모두의 인천항", board_key: 222 }
+
