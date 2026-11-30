@@ -38,5 +38,21 @@
 
 ## 현재 상태
 
-기획 및 기술 검증 단계입니다. 프레임워크와 배포 환경은 다음 사용자 인터뷰에서 확정합니다.
+Next.js 기반 초기 화면과 공개 RSS 소스 API, Supabase 검색 스키마를 구현했습니다.
+
+## 로컬 실행
+
+```bash
+npm install
+npm run dev
+```
+
+브라우저에서 `http://localhost:3000`을 엽니다. Supabase 연결 전에도 초기 화면과 `/api/health`, `/api/sources`를 확인할 수 있습니다.
+
+## 배포 방향
+
+- 웹/API: Vercel
+- 데이터베이스·벡터 검색: Supabase Postgres + pgvector
+- 검색 접근: 로그인 없는 공개 서비스
+- 선택형 AI: ChatGPT, Gemini, Claude 제공자 어댑터
 

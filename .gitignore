@@ -3,6 +3,7 @@
 !.env.example
 node_modules/
 .next/
+next-env.d.ts
 dist/
 coverage/
 .venv/
@@ -10,4 +11,6 @@ __pycache__/
 *.py[cod]
 .DS_Store
 *.log
+.vercel/
+.npm-cache/
 
