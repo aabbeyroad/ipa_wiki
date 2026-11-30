@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:worker": "python3 -m unittest discover -s worker/tests -v"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

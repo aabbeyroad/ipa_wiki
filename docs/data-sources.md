@@ -62,3 +62,15 @@
 - `license`, `checksum`, `language`
 - `attachment_urls`, `content_updated_at`
 
+## 첨부파일 추출
+
+| 형식 | 기본 처리 | 보조 처리 |
+|---|---|---|
+| PDF | PyMuPDF 페이지별 텍스트 추출 | 텍스트가 없는 페이지만 한국어·영어 OCR |
+| HWP | `hwp5txt` 전체 본문 변환 | OLE `PrvText` 미리보기 스트림 |
+| HWPX | ZIP 내부 `Contents/section*.xml` 직접 파싱 | 섹션별 추출 실패 기록 |
+| XLS | `xlrd`로 시트·행 추출 | 원본 시트 이름 보존 |
+| XLSX/XLSM | `openpyxl` 읽기 전용 추출 | 수식은 저장된 계산값 우선 |
+
+암호화, 손상, 제한시간 초과 파일은 게시글 수집을 중단시키지 않고 첨부파일 단위로 `failed` 또는 `encrypted` 상태를 기록합니다.
+

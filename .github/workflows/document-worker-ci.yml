@@ -1,0 +1,25 @@
+name: Document worker CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test-extractors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+      - name: Install document tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes tesseract-ocr tesseract-ocr-kor
+          python -m pip install --requirement worker/requirements.txt
+      - name: Test extractors
+        run: python -m unittest discover -s worker/tests -v
+

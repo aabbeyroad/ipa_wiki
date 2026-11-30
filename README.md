@@ -9,6 +9,7 @@
 - RSS와 공공데이터 OpenAPI를 우선 사용하고, 허용된 공개 웹페이지만 보조적으로 색인합니다.
 - `robots.txt`, 저작권 정책, 공공데이터 이용조건을 준수합니다.
 - MVP에서는 AI 연결을 구현하지 않고 공개자료 검색 품질에 집중합니다.
+- 게시글 본문뿐 아니라 PDF, HWP/HWPX, XLS/XLSX 공개 첨부파일도 색인합니다.
 
 ## 1차 사용자 기능
 
@@ -46,6 +47,20 @@ npm run dev
 ```
 
 브라우저에서 `http://localhost:3000`을 엽니다. Supabase 연결 전에도 초기 화면과 `/api/health`, `/api/sources`를 확인할 수 있습니다.
+
+첨부파일 추출 워커 테스트:
+
+```bash
+python3 -m pip install -r worker/requirements.txt
+npm run test:worker
+```
+
+개별 파일 추출:
+
+```bash
+python3 -m worker.extract ./sample.pdf
+python3 -m worker.extract ./sample.xlsx --text
+```
 
 ## 배포 방향
 
