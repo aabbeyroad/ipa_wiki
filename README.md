@@ -62,6 +62,14 @@ python3 -m worker.extract ./sample.pdf
 python3 -m worker.extract ./sample.xlsx --text
 ```
 
+RSS 수집:
+
+```bash
+npm run collect:rss
+```
+
+자동 수집 일정은 RSS 매시간 17분, 첨부파일 재처리 매일 03:30 KST입니다. Supabase 연결 전에는 RSS 결과가 GitHub Actions 단기 아티팩트로만 보관됩니다.
+
 ## 배포 방향
 
 - 웹/API: Vercel

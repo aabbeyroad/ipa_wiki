@@ -1,0 +1,10 @@
+timezone: Asia/Seoul
+schedules:
+  rss:
+    cron_utc: "17 * * * *"
+    description: "매시간 17분에 공식 RSS 16종 수집"
+  attachments:
+    cron_utc: "30 18 * * *"
+    local_time: "03:30"
+    description: "매일 03:30 KST에 미처리·실패 첨부파일 재처리"
+
