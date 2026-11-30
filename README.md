@@ -37,7 +37,7 @@
 
 ## 현재 상태
 
-Next.js 기반 초기 화면과 공개 RSS 소스 API, Supabase 검색 스키마를 구현했습니다.
+Next.js 기반 검색 화면과 GitHub에 저장되는 정적 공개자료 색인을 구현했습니다.
 
 ## 로컬 실행
 
@@ -46,7 +46,7 @@ npm install
 npm run dev
 ```
 
-브라우저에서 `http://localhost:3000`을 엽니다. Supabase 연결 전에도 초기 화면과 `/api/health`, `/api/sources`를 확인할 수 있습니다.
+브라우저에서 `http://localhost:3000`을 엽니다. 별도 데이터베이스 없이 `data/search-index.json`을 검색합니다.
 
 첨부파일 추출 워커 테스트:
 
@@ -68,12 +68,12 @@ RSS 수집:
 npm run collect:rss
 ```
 
-자동 수집 일정은 RSS 매시간 17분, 첨부파일 재처리 매일 03:30 KST입니다. Supabase 연결 전에는 RSS 결과가 GitHub Actions 단기 아티팩트로만 보관됩니다.
+자동 수집 일정은 RSS 매시간 17분, 첨부파일 재처리 매일 03:30 KST입니다. 자료가 바뀐 경우에만 GitHub 검색 색인을 커밋합니다.
 
 ## 배포 방향
 
 - 웹/API: Vercel
-- 데이터베이스·벡터 검색: Supabase Postgres + pgvector
+- 검색 데이터: GitHub의 정적 JSON 색인
 - 검색 접근: 로그인 없는 공개 서비스
 - AI 질의응답: 검색 MVP 품질 검증 후 별도 단계에서 재검토
 

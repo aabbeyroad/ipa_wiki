@@ -1,17 +1,30 @@
 name: Scheduled public-data ingestion
 
+concurrency:
+  group: public-data-index
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Index refresh mode
+        required: true
+        default: rss
+        type: choice
+        options:
+          - rss
+          - attachments
   schedule:
     - cron: "17 * * * *"
     - cron: "30 18 * * *"
 
 jobs:
   collect-rss:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 * * * *'
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'rss') || github.event.schedule == '17 * * * *'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -20,22 +33,21 @@ jobs:
           cache: pip
           cache-dependency-path: worker/requirements.txt
       - run: python -m pip install --requirement worker/requirements.txt
-      - name: Collect 16 official RSS feeds
-        run: python -m worker.collect_rss --output work/rss-items.jsonl
-      - uses: actions/upload-artifact@v6
-        with:
-          name: rss-items-${{ github.run_id }}
-          path: work/rss-items.jsonl
-          retention-days: 1
+      - name: Build static search index
+        run: python -m worker.build_search_index --output data/search-index.json
+      - name: Commit changed index
+        run: |
+          git config user.name "ipa-wiki-bot"
+          git config user.email "ipa-wiki-bot@users.noreply.github.com"
+          git add data/search-index.json
+          git diff --cached --quiet || git commit -m "data: refresh public search index"
+          git push
 
-  retry-attachments:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 18 * * *'
+  refresh-attachments:
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'attachments') || github.event.schedule == '30 18 * * *'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -48,6 +60,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes tesseract-ocr tesseract-ocr-kor
           python -m pip install --requirement worker/requirements.txt
-      - name: Retry pending attachments
-        run: python -m worker.retry_attachments
+      - name: Rebuild index with attachments
+        run: python -m worker.build_search_index --include-attachments --output data/search-index.json
+      - name: Commit changed attachment index
+        run: |
+          git config user.name "ipa-wiki-bot"
+          git config user.email "ipa-wiki-bot@users.noreply.github.com"
+          git add data/search-index.json
+          git diff --cached --quiet || git commit -m "data: refresh attachment index"
+          git push
 

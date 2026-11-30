@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import zipfile
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 from xml.etree import ElementTree
@@ -70,14 +71,17 @@ def extract_pdf(path: Path, *, enable_ocr: bool = True) -> ExtractionResult:
     warnings: list[str] = []
     texts: list[str] = []
     used_ocr = False
+    ocr_language = _available_ocr_language() if enable_ocr else None
+    if enable_ocr and not ocr_language:
+        warnings.append("한국어/영어 OCR 언어팩을 찾지 못해 OCR을 건너뜁니다.")
 
     try:
         with pymupdf.open(path) as document:
             for page_number, page in enumerate(document, start=1):
                 text = page.get_text("text", sort=True).strip()
-                if enable_ocr and len(text) < 20:
+                if ocr_language and len(text) < 20:
                     try:
-                        text_page = page.get_textpage_ocr(language="kor+eng", dpi=200, full=True)
+                        text_page = page.get_textpage_ocr(language=ocr_language, dpi=200, full=True)
                         ocr_text = page.get_text("text", textpage=text_page, sort=True).strip()
                         if ocr_text:
                             text = ocr_text
@@ -99,6 +103,28 @@ def extract_pdf(path: Path, *, enable_ocr: bool = True) -> ExtractionResult:
         used_ocr=used_ocr,
         warnings=warnings,
     )
+
+
+@lru_cache(maxsize=1)
+def _available_ocr_language() -> str | None:
+    """Return the best installed Tesseract language set without invoking OCR noisily."""
+    executable = shutil.which("tesseract")
+    if not executable:
+        return None
+    try:
+        result = subprocess.run(
+            [executable, "--list-langs"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    languages = {line.strip() for line in result.stdout.splitlines() if line.strip()}
+    if {"kor", "eng"}.issubset(languages):
+        return "kor+eng"
+    return None
 
 
 def extract_xlsx(path: Path) -> ExtractionResult:

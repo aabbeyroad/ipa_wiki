@@ -7,7 +7,8 @@
 - MVP에서는 AI 연결과 질의응답을 구현하지 않는다.
 - 검색 품질 검증 이후에만 AI 기능을 별도 단계로 재검토한다.
 - MVP는 로그인 없는 공개 서비스로 제공한다.
-- 배포는 Vercel과 Supabase 조합을 기본안으로 한다.
+- MVP는 Supabase 없이 Vercel과 GitHub 정적 JSON 색인으로 운영한다.
+- 수집 결과가 변경된 경우에만 검색 색인을 GitHub에 커밋한다.
 - 공개 게시글의 PDF, HWP/HWPX, XLS/XLSX 첨부파일을 모두 검색 범위에 포함한다.
 - 무거운 문서 변환과 OCR은 Vercel과 분리된 Python 워커에서 수행한다.
 - 공식 RSS 16종은 매시간 17분에 수집한다.

@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { FEATURED_SOURCES, MVP_STEPS, RECENT_ITEMS } from "@/lib/site-data";
+import { FEATURED_SOURCES, MVP_STEPS } from "@/lib/site-data";
+import { getRecentDocuments, indexMetadata } from "@/lib/search";
 
 export default function Home() {
+  const recentItems = getRecentDocuments();
   return (
     <main>
       <header className="site-header">
@@ -71,18 +73,18 @@ export default function Home() {
             <span className="section-kicker">RECENT UPDATES</span>
             <h2>최근 공개정보</h2>
           </div>
-          <span className="status-pill"><i /> 수집기 연결 예정</span>
+          <span className="status-pill"><i /> 공개자료 {indexMetadata.itemCount}건 색인</span>
         </div>
 
         <div className="recent-list">
-          {RECENT_ITEMS.map((item) => (
-            <article className="recent-item" key={item.title}>
+          {recentItems.map((item) => (
+            <article className="recent-item" key={item.canonical_url}>
               <span className="recent-category">{item.category}</span>
               <div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+                <h3><a href={item.canonical_url}>{item.title}</a></h3>
+                <p>{item.body_text.slice(0, 100) || "공식 원문에서 자세한 내용을 확인하세요."}</p>
               </div>
-              <time>{item.date}</time>
+              <time>{item.published_at?.slice(0, 10) || "날짜 없음"}</time>
             </article>
           ))}
         </div>
