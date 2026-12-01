@@ -41,6 +41,8 @@ nav a:hover { color: var(--blue); }
 .quick-queries button:hover { color: var(--white); background: var(--blue); }
 .hero .data-status { margin: 22px 0 0; font-size: .875rem; }
 .hero .data-status.error { color: #b42318; font-weight: 700; }
+.hero .data-status.online { color: #087a4b; font-weight: 700; }
+.hero .data-status.offline { color: #8a5a00; font-weight: 700; }
 
 .content-section, .search-section { max-width: 1120px; margin: 0 auto; padding: 90px 24px; scroll-margin-top: 20px; }
 .search-section { max-width: 940px; }

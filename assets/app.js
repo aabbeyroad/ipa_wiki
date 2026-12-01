@@ -1,7 +1,9 @@
 (function () {
   "use strict";
 
-  const index = window.IPA_SEARCH_INDEX;
+  const REMOTE_INDEX_URL = "https://raw.githubusercontent.com/aabbeyroad/ipa_wiki/main/data/search-index.js";
+  const INDEX_PREFIX = "window.IPA_SEARCH_INDEX = ";
+  let index = window.IPA_SEARCH_INDEX;
   const elements = {
     form: document.querySelector("#search-form"),
     input: document.querySelector("#search-input"),
@@ -24,11 +26,15 @@
     return;
   }
 
-  const items = index.items;
-  const categories = [...new Set(items.map((item) => item.category).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, "ko"));
+  let items = index.items;
+  let categories = getCategories(items);
   let activeCategory = "";
   let activeQuery = "";
+
+  function getCategories(indexItems) {
+    return [...new Set(indexItems.map((item) => item.category).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "ko"));
+  }
 
   function normalize(value) {
     return String(value || "").toLocaleLowerCase("ko-KR").replace(/\s+/g, " ").trim();
@@ -203,6 +209,52 @@
     elements.recent.replaceChildren(...nodes);
   }
 
+  function setIndex(nextIndex) {
+    index = nextIndex;
+    items = nextIndex.items;
+    categories = getCategories(items);
+    elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
+    renderRecent();
+    if (activeQuery) renderSearch();
+  }
+
+  function parseRemoteIndex(source) {
+    const payload = source.trim();
+    if (!payload.startsWith(INDEX_PREFIX) || !payload.endsWith(";")) {
+      throw new Error("알 수 없는 검색 색인 형식입니다.");
+    }
+    const parsed = JSON.parse(payload.slice(INDEX_PREFIX.length, -1));
+    if (!parsed || !Array.isArray(parsed.items) || parsed.item_count !== parsed.items.length) {
+      throw new Error("검색 색인의 항목 수가 올바르지 않습니다.");
+    }
+    return parsed;
+  }
+
+  async function refreshFromGitHub() {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(`${REMOTE_INDEX_URL}?v=${Date.now()}`, {
+        cache: "no-store",
+        mode: "cors",
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`GitHub 응답 오류: ${response.status}`);
+      const latest = parseRemoteIndex(await response.text());
+      setIndex(latest);
+      elements.status.classList.remove("offline", "error");
+      elements.status.classList.add("online");
+      elements.status.textContent = `온라인 최신 자료 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
+    } catch (error) {
+      elements.status.classList.remove("online", "error");
+      elements.status.classList.add("offline");
+      elements.status.textContent = `내장 자료 사용 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
+      console.info("GitHub 최신 색인을 불러오지 못해 내장 자료를 사용합니다.", error);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();
     runQuery(elements.input.value);
@@ -218,7 +270,8 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  elements.status.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
+  elements.status.textContent = `내장 자료 준비 완료 · GitHub 최신 자료 확인 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건`;
   elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
   renderRecent();
+  refreshFromGitHub();
 })();
