@@ -17,7 +17,7 @@
 2. 최신 공지·보도자료·항만통계 보기
 3. 검색 결과의 게시일·출처·원문 링크 확인
 4. 분류·RSS 출처 필터
-5. RSS 16종·OpenAPI 9종 자료 메뉴
+5. RSS 16종·OpenAPI 46종 자료 메뉴
 6. PC·태블릿·스마트폰 반응형 화면
 
 ## 데이터 수집 우선순위
@@ -106,3 +106,8 @@ python3 tools/build_standalone_html.py
 - Vercel·Supabase·Node.js: 사용하지 않음
 - AI 질의응답: 검색 MVP 품질 검증 후 별도 단계에서 재검토
 
+
+
+## 공공데이터 OpenAPI 연동
+
+인천항만공사가 data.go.kr에 공개한 OpenAPI 46종을 `config/openapi-sources.json`으로 관리합니다. GitHub Actions는 `DATA_GO_KR_SERVICE_KEY` Secret을 통해 API를 호출하며, 인증키는 색인·로그·커밋에 저장하지 않습니다. 응답은 JSON/XML을 정규화하고 페이지네이션·재시도·체크섬 중복 제거를 적용합니다.
