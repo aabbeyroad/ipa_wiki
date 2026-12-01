@@ -31,6 +31,10 @@
 
 ## 공공데이터포털
 
+인천항만공사 OpenAPI 46종은 `config/openapi-sources.json`에서 data.go.kr 상세 페이지와 엔드포인트를 관리합니다.
+
+수집기는 모든 항목에 `source_type: openapi`를 부여하고, `DATA_GO_KR_SERVICE_KEY`는 GitHub Actions Secret에서만 읽습니다.
+
 우선 검토 대상:
 
 - 인천항 물동량 처리 실적
