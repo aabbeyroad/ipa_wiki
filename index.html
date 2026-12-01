@@ -198,6 +198,7 @@ footer a { color: var(--white); font-weight: 700; }
     recent: document.querySelector("#recent-list"),
     indexCount: document.querySelector("#index-count"),
     rssMenu: document.querySelector("#rss-source-menu"),
+    openapiMenu: document.querySelector("#openapi-source-menu"),
     apiNotice: document.querySelector("#api-notice"),
   };
 
@@ -206,6 +207,8 @@ footer a { color: var(--white); font-weight: 700; }
   let activeCategory = "";
   let activeQuery = "";
   let activeSource = "";
+  let activeSourceType = "";
+  let openapiSources = index && Array.isArray(index.openapi_sources) ? index.openapi_sources : [];
 
   function getCategories(indexItems) {
     return [...new Set(indexItems.map((item) => item.category).filter(Boolean))]
@@ -262,6 +265,7 @@ footer a { color: var(--white); font-weight: 700; }
     return items
       .filter((item) => !category || item.category === category)
       .filter((item) => !source || item.source_name === source)
+      .filter((item) => !activeSourceType || item.source_type === activeSourceType)
       .map((item) => {
         if (!phrase) {
           return { item, score: 1, snippet: createSnippet(item, []) };
@@ -346,7 +350,7 @@ footer a { color: var(--white); font-weight: 700; }
     const results = search(activeQuery, activeCategory, activeSource);
     elements.searchSection.hidden = false;
     elements.resultTitle.textContent = activeSource
-      ? `RSS · ${activeSource}`
+      ? `${activeSourceType === "openapi" ? "OpenAPI" : "RSS"} · ${activeSource}`
       : `“${activeQuery}” 검색`;
     elements.resultCount.textContent = results.length > 20
       ? `${results.length}건 중 관련도 높은 20건을 표시합니다.`
@@ -366,6 +370,7 @@ footer a { color: var(--white); font-weight: 700; }
     activeQuery = trimmed;
     activeCategory = "";
     activeSource = "";
+    activeSourceType = "";
     elements.input.value = trimmed;
     renderRssMenu();
     renderSearch();
@@ -373,6 +378,7 @@ footer a { color: var(--white); font-weight: 700; }
 
   function browseSource(source) {
     activeSource = source;
+    activeSourceType = "rss";
     activeQuery = "";
     activeCategory = "";
     elements.input.value = "";
@@ -381,7 +387,7 @@ footer a { color: var(--white); font-weight: 700; }
   }
 
   function renderRssMenu() {
-    const sources = [...new Set(items.map((item) => item.source_name).filter(Boolean))]
+    const sources = [...new Set(items.filter((item) => item.source_type !== "openapi").map((item) => item.source_name).filter(Boolean))]
       .map((sourceName) => {
         const sourceItems = items.filter((item) => item.source_name === sourceName);
         return {
@@ -427,6 +433,37 @@ footer a { color: var(--white); font-weight: 700; }
     elements.rssMenu.replaceChildren(...groupNodes);
   }
 
+
+  function browseOpenApi(source) {
+    activeSource = source.title;
+    activeSourceType = "openapi";
+    activeQuery = "";
+    activeCategory = "";
+    elements.input.value = "";
+    renderRssMenu();
+    renderOpenApiMenu();
+    renderSearch();
+  }
+
+  function renderOpenApiMenu() {
+    if (!elements.openapiMenu) return;
+    const sources = openapiSources.length ? openapiSources : [...new Map(items.filter((item) => item.source_type === "openapi").map((item) => [item.api_id, { id: item.api_id, title: item.source_name, detail_url: item.canonical_url }])).values()];
+    elements.openapiMenu.replaceChildren(...sources.map((source) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = activeSourceType === "openapi" && activeSource === source.title ? "selected" : "";
+      const strong = document.createElement("strong");
+      strong.textContent = source.title;
+      const status = document.createElement("span");
+      const connected = items.some((item) => item.source_type === "openapi" && item.source_name === source.title);
+      status.textContent = connected ? "연동 중" : "연동 준비";
+      status.className = connected ? "api-connected" : "api-planned";
+      button.append(strong, status);
+      button.addEventListener("click", () => browseOpenApi(source));
+      return button;
+    }));
+  }
+
   function renderRecent() {
     const recent = [...items]
       .sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")))
@@ -456,11 +493,13 @@ footer a { color: var(--white); font-weight: 700; }
     index = nextIndex;
     items = nextIndex.items;
     categories = getCategories(items);
+    openapiSources = Array.isArray(nextIndex.openapi_sources) ? nextIndex.openapi_sources : [];
     elements.input.disabled = false;
     elements.form.querySelector("button").disabled = false;
     elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
     renderRecent();
     renderRssMenu();
+    renderOpenApiMenu();
     if (activeQuery) renderSearch();
     if (activeSource) renderSearch();
   }
@@ -527,8 +566,10 @@ footer a { color: var(--white); font-weight: 700; }
     activeQuery = "";
     activeCategory = "";
     activeSource = "";
+    activeSourceType = "";
     elements.input.value = "";
     renderRssMenu();
+    renderOpenApiMenu();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -543,6 +584,7 @@ footer a { color: var(--white); font-weight: 700; }
     elements.form.querySelector("button").disabled = true;
   }
   renderRssMenu();
+  renderOpenApiMenu();
   refreshFromGitHub();
 })();
 
@@ -589,7 +631,7 @@ footer a { color: var(--white); font-weight: 700; }
           <span class="section-kicker">DATA MENUS</span>
           <h2 id="data-menu-title">자료 종류별로 찾아보기</h2>
         </div>
-        <p class="menu-summary">RSS 16종 연동 · OpenAPI 9종 준비</p>
+        <p class="menu-summary">RSS 16종 연동 · OpenAPI 46종 연동</p>
       </div>
 
       <div class="data-menu-layout">
@@ -614,18 +656,8 @@ footer a { color: var(--white); font-weight: 700; }
             <span class="menu-count">9종</span>
           </div>
           <p>API 직접 연동 전까지는 각 주제와 관련된 RSS·첨부자료 검색 결과를 제공합니다.</p>
-          <div class="openapi-menu" aria-label="OpenAPI 종류">
-            <button type="button" data-api-query="물동량"><strong>물동량 처리실적</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="선석"><strong>선석 이용정보</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="터미널 혼잡도"><strong>터미널 혼잡도</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="여객터미널 운항정보"><strong>여객터미널 운항정보</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="선박 AIS"><strong>선박 제원·AIS</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="항만운영 통계"><strong>항만운영 통계</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="갑문 수위 풍향 풍속"><strong>갑문·수위·기상</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="예선 도선"><strong>예·도선 통합정보</strong><span>관련 자료 검색</span></button>
-            <button type="button" data-api-query="보도자료"><strong>보도자료·메뉴정보</strong><span>관련 자료 검색</span></button>
-          </div>
-          <p class="api-notice" id="api-notice" role="status">OpenAPI 서비스 키가 필요한 항목은 후속 단계에서 연결합니다.</p>
+          <div class="openapi-menu" id="openapi-source-menu" aria-label="인천항만공사 OpenAPI 46종"></div>
+          <p class="api-notice" id="api-notice" role="status">data.go.kr OpenAPI 46종의 연동 상태와 수집 결과를 표시합니다.</p>
         </section>
       </div>
     </section>
