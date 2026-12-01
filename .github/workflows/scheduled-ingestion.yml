@@ -23,6 +23,8 @@ jobs:
   collect-rss:
     if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'rss') || github.event.schedule == '17 * * * *'
     runs-on: ubuntu-latest
+    env:
+      DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
     permissions:
       contents: write
     steps:
