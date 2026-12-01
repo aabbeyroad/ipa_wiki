@@ -1,0 +1,517 @@
+{
+  "version": 1,
+  "source_type": "openapi",
+  "sources": [
+    {
+      "id": "15157637",
+      "title": "인천항만공사_아이컨홈페이지 터미널 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157637/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaSingleTerminalInfoV2",
+      "operations": [
+        "/getSinTermTrafficV2",
+        "/getSinLoadDischV2",
+        "/getArvlSchdInfoV2",
+        "/getCodecoInfoV2",
+        "/getSinShipWorkInfoV2",
+        "/getSinGateV2",
+        "/getTrmnlNtcInfoV2",
+        "/getSinVescallV2",
+        "/getSinOperCodeV2",
+        "/getSinTermInfoV2",
+        "/getSinTermInfo"
+      ]
+    },
+    {
+      "id": "15157708",
+      "title": "인천항만공사_인천항 선박 제원 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157708/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaShipManpV1",
+      "operations": [
+        "/getShipManpV1",
+        "/getShipManp"
+      ]
+    },
+    {
+      "id": "15157747",
+      "title": "인천항만공사_항만출입통제시스템 내방객 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157747/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaAccessControlVisit",
+      "operations": [
+        "/getVisitReserve",
+        "/getVisitToLocation",
+        "/getVisitReserveVisitant"
+      ]
+    },
+    {
+      "id": "15157686",
+      "title": "인천항만공사_여객터미널 실시간 운항정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157686/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaFerryNavigatInfo",
+      "operations": [
+        "/getIntrlNvgList"
+      ]
+    },
+    {
+      "id": "15157693",
+      "title": "인천항만공사_인천항 공컨테이너 화물 통계정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157693/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaEmpConCargoInfo",
+      "operations": [
+        "/getEmpConCargoInfo"
+      ]
+    },
+    {
+      "id": "15157749",
+      "title": "인천항만공사_항만출입통제시스템 이력정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157749/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaAccessControlHistory",
+      "operations": [
+        "/getRnEntrHstrPrsn",
+        "/getRnEntrHstrCar",
+        "/getCrewEnterHistory"
+      ]
+    },
+    {
+      "id": "15157706",
+      "title": "인천항만공사_인천항 선박 입출항 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157706/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaShipEtryptTkoff",
+      "operations": [
+        "/getShipEtryptTkoffSttemnt",
+        "/getShipCntrl"
+      ]
+    },
+    {
+      "id": "15157741",
+      "title": "인천항만공사_인천항여객터미널 이용 국내외 선박정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157741/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaIpptVsslUseInfo",
+      "operations": [
+        "/getIpptIntrlShip",
+        "/getIpptIntrlNvg"
+      ]
+    },
+    {
+      "id": "15157691",
+      "title": "인천항만공사_인천항 갑문추가 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157691/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaLmInfo",
+      "operations": [
+        "/getElecInfo",
+        "/getPortWeatherInfo"
+      ]
+    },
+    {
+      "id": "15157724",
+      "title": "인천항만공사_인천항 컨테이너 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157724/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaTrmnlIntegratInfo",
+      "operations": [
+        "/getSinShipWorkInfo",
+        "/getSinVescallinfo",
+        "/getSinGateInfo",
+        "/getSinShipWorkInfoYear"
+      ]
+    },
+    {
+      "id": "15157712",
+      "title": "인천항만공사_인천항 선석 이용 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157712/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaBerthUse",
+      "operations": [
+        "/getBerthUse"
+      ]
+    },
+    {
+      "id": "15157668",
+      "title": "인천항만공사_갑문 수위관련 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157668/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaLmWaterInfo",
+      "operations": [
+        "/getLmLgTideGraph",
+        "/getLmLgShipIoport",
+        "/getLmLgOprtDiary",
+        "/getLmLgNaturalFswt",
+        "/getLmLgWtrLvl"
+      ]
+    },
+    {
+      "id": "15157680",
+      "title": "인천항만공사_갑문운영 장비정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157680/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaGateDeviceInfo",
+      "operations": [
+        "/getLmEqmtFactor",
+        "/getLmEqmtCnstn",
+        "/getLmEqmt"
+      ]
+    },
+    {
+      "id": "15157739",
+      "title": "인천항만공사_인천항여객터미널 운영정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157739/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaIpptTerminalInfo",
+      "operations": [
+        "/getIpptDmstcWtorcmp",
+        "/getIpptDmstcNvg",
+        "/getIpptDmstcShip",
+        "/getIpptDmstcRute"
+      ]
+    },
+    {
+      "id": "15157682",
+      "title": "인천항만공사_갑문운영 점검정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157682/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaGateCheckInfo",
+      "operations": [
+        "/getLmInspOvrhlPln",
+        "/getLmInspMonthTot",
+        "/getLmInspMonthRslt",
+        "/getLmInspMonthEtcMchn",
+        "/getLmInspMonthDiary",
+        "/getLmInspInjuryRecord",
+        "/getLmInspDiaryRslt",
+        "/getLmInspDailyEletpw",
+        "/getLmInspOvrhlReqRslt",
+        "/getLmInspCnvPlnMonth",
+        "/getLmInspCnvPlnBase",
+        "/getLmInspCnvPln"
+      ]
+    },
+    {
+      "id": "15157678",
+      "title": "인천항만공사_갑문운영 안전점검 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157678/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaSafetyInfo",
+      "operations": [
+        "/getLmReqInspectPlanDock",
+        "/getLmReqInspectResultChart",
+        "/getLmReqInspectResultBases",
+        "/getLmReqInspectResultChtList",
+        "/getLmReqInspectResultDetail",
+        "/getLmReqInspectPlan",
+        "/getLmReqInspectList"
+      ]
+    },
+    {
+      "id": "15157670",
+      "title": "인천항만공사_갑문운영 긴급정비 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157670/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaEmergencyMt",
+      "operations": [
+        "/getLmEmcyInspRtpMgmt"
+      ]
+    },
+    {
+      "id": "15157714",
+      "title": "인천항만공사_인천항 신고정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157714/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaSttemnt",
+      "operations": [
+        "/getUnityFrghtTkinTkoutSttemnt",
+        "/getOutprtCntanrTkinTkoutSttemnt",
+        "/getDgstSttemnt",
+        "/getInprtCntanrTkinTkoutSttemnt",
+        "/getInprtFrghtTkinTkoutSttemnt",
+        "/getOutprtFrghtTkinTkoutSttemnt"
+      ]
+    },
+    {
+      "id": "15157746",
+      "title": "인천항만공사_항만운영 통계정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157746/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaPortStatistics",
+      "operations": [
+        "/getFrgt06",
+        "/getVssl02",
+        "/getFrgt02",
+        "/getFrtm04",
+        "/getVssl01",
+        "/getVssl04",
+        "/getVssl0304",
+        "/getVssl03",
+        "/getFrgt01",
+        "/getConm04"
+      ]
+    },
+    {
+      "id": "15157728",
+      "title": "인천항만공사_인천항 터미널 여객정보 내역 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157728/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaTrmnlPsngrInfo",
+      "operations": [
+        "/getIntrPsngrInfo"
+      ]
+    },
+    {
+      "id": "15157689",
+      "title": "인천항만공사_인천항 갑문 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157689/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaFldgt",
+      "operations": [
+        "/getFldgtEntdcUndockingPrearngeTmtbl",
+        "/getWdWs",
+        "/getRltmInoutprtWal",
+        "/getMnbyExpectWal",
+        "/getInprtWfillRequst"
+      ]
+    },
+    {
+      "id": "15157716",
+      "title": "인천항만공사_인천항 예도선 통합 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157716/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaTugboatUnity",
+      "operations": [
+        "/getTugboatPilotboatUnity"
+      ]
+    },
+    {
+      "id": "15157720",
+      "title": "인천항만공사_인천항 임대 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157720/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaRent",
+      "operations": [
+        "/getWatersFcltyInfo",
+        "/getHarborFcltyUse",
+        "/getTocFcltyUse"
+      ]
+    },
+    {
+      "id": "15157736",
+      "title": "인천항만공사_인천항만공사홈페이지 입찰 관련 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157736/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaBidInfo",
+      "operations": [
+        "/getBidFcl",
+        "/getBid"
+      ]
+    },
+    {
+      "id": "15157726",
+      "title": "인천항만공사_인천항 코드 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157726/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaCode",
+      "operations": [
+        "/getHarborFcltyCode",
+        "/getShipagentCode"
+      ]
+    },
+    {
+      "id": "15157731",
+      "title": "인천항만공사_인천항 항만 부지 입찰 내역 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157731/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaHarborPlotBidDtls",
+      "operations": [
+        "/getBidDtls"
+      ]
+    },
+    {
+      "id": "15157750",
+      "title": "인천항만공사_항만출입통제시스템 인원정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157750/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaAccessControlPerson",
+      "operations": [
+        "/getRnPerson",
+        "/getRnPort"
+      ]
+    },
+    {
+      "id": "15157675",
+      "title": "인천항만공사_갑문운영 보수정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157675/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaRepairInfo",
+      "operations": [
+        "/getLmReqRepairResult",
+        "/getLmReqRepairRelPartlist",
+        "/getLmReqRepairRelCtrt",
+        "/getLmReqRepairPlanPartlist",
+        "/getLmReqRepairPlanFacil",
+        "/getLmReqRepairPlanDetail",
+        "/getLmReqRepairPlanBasics",
+        "/getLmReqRepairFacil",
+        "/getLmReqInspectMngFacilList",
+        "/getLmReqInspectMngFacil"
+      ]
+    },
+    {
+      "id": "15157748",
+      "title": "인천항만공사_항만출입통제시스템 시설정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157748/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaAccessControlFacility",
+      "operations": [
+        "/getRnPost",
+        "/getRnWharf",
+        "/getRnPortAgnc"
+      ]
+    },
+    {
+      "id": "15157735",
+      "title": "인천항만공사_인천항만공사홈페이지 용어 및 부서정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157735/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaHomepageInfo",
+      "operations": [
+        "/getDictionary",
+        "/getDeptInfo"
+      ]
+    },
+    {
+      "id": "15157683",
+      "title": "인천항만공사_아이컨홈페이지 메뉴정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157683/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaSinMenuInfo",
+      "operations": [
+        "/getSinMenuInfo"
+      ]
+    },
+    {
+      "id": "15157667",
+      "title": "인천항만공사_갑문 근무자 당직 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157667/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaDailyWorkerInfo",
+      "operations": [
+        "/getLmWorkerList"
+      ]
+    },
+    {
+      "id": "15157677",
+      "title": "인천항만공사_갑문운영 설비코드 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157677/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaLmCnvCd",
+      "operations": [
+        "/getMchn",
+        "/getElec"
+      ]
+    },
+    {
+      "id": "15157672",
+      "title": "인천항만공사_갑문운영 물품현황 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157672/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaGoodsInfo",
+      "operations": [
+        "/getLmGoodsStorage",
+        "/getLmGoodsInfo",
+        "/getLmGoodsHistMgmt"
+      ]
+    },
+    {
+      "id": "15157715",
+      "title": "인천항만공사_인천항 연안여객터미널 여객정보 내역 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157715/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaTrmnlPsngrInfoNew",
+      "operations": [
+        "/getIntrPsngrInfoNew"
+      ]
+    },
+    {
+      "id": "15157744",
+      "title": "인천항만공사_항만시설임대관리 입찰정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157744/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaPfmBidInfo",
+      "operations": [
+        "/getPfBidPblancRegist",
+        "/getPfBidPblancFclty",
+        "/getPfBidPartcptReqstDtls"
+      ]
+    },
+    {
+      "id": "15157743",
+      "title": "인천항만공사_인천항여객터미널 홈페이지 메뉴정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157743/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaIpptMenuInfo",
+      "operations": [
+        "/getIpptMenuInfo"
+      ]
+    },
+    {
+      "id": "15157694",
+      "title": "인천항만공사_인천항 무단이탈선박 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157694/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaWithoutleaveInfo",
+      "operations": [
+        "/getWithoutleaveDetail"
+      ]
+    },
+    {
+      "id": "15157723",
+      "title": "인천항만공사_인천항 차량 통계 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157723/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaRfidCarInfo",
+      "operations": [
+        "/getDomCarInfo",
+        "/getIntrCarInfo",
+        "/getCruiseCarInfo"
+      ]
+    },
+    {
+      "id": "15157666",
+      "title": "인천항만공사_가설건축물 현황 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157666/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaTempBuildingInfo",
+      "operations": [
+        "/getTempBuildingInfo"
+      ]
+    },
+    {
+      "id": "15157732",
+      "title": "인천항만공사_인천항 항만부지 입찰 정보 시스템 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157732/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaBidNew",
+      "operations": [
+        "/getBidInfoNew"
+      ]
+    },
+    {
+      "id": "15157685",
+      "title": "인천항만공사_아이컨홈페이지 회원 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157685/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaSingleUserInfo",
+      "operations": [
+        "/getTotalUserInfo",
+        "/getUserInfo"
+      ]
+    },
+    {
+      "id": "15157669",
+      "title": "인천항만공사_갑문운영 공작물정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157669/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaLmnatStrctrStrt",
+      "operations": [
+        "/getLmnatStrctrStrt"
+      ]
+    },
+    {
+      "id": "15157698",
+      "title": "인천항만공사_인천항 물동량 처리 실적 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157698/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaGtqyProcessAcmslt",
+      "operations": [
+        "/getGtqyProcessAcmsltMnby",
+        "/getCntanrLandngLoading",
+        "/getAllFrghtGtqyFyer",
+        "/getAllFrghtGtqyMnthng",
+        "/getGtqyProcessAcmsltDivyer",
+        "/getShipEtryptTkoffStatsFyer",
+        "/getShipEtryptTkoffStatsMnthng",
+        "/getCntanrTkinTkoutPrearnge"
+      ]
+    },
+    {
+      "id": "15157676",
+      "title": "인천항만공사_갑문운영 선박제원 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157676/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaVsslF",
+      "operations": [
+        "/getVsslF"
+      ]
+    },
+    {
+      "id": "15157730",
+      "title": "인천항만공사_인천항 터미널 혼잡도 정보 조회 서비스",
+      "detail_url": "https://www.data.go.kr/data/15157730/openapi.do",
+      "base_url": "https://apis.data.go.kr/B551504/ipaTrmnlCnf",
+      "operations": [
+        "/getTrmnlCnf"
+      ]
+    }
+  ]
+}
