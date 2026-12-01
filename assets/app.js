@@ -20,6 +20,7 @@
     recent: document.querySelector("#recent-list"),
     indexCount: document.querySelector("#index-count"),
     rssMenu: document.querySelector("#rss-source-menu"),
+    openapiMenu: document.querySelector("#openapi-source-menu"),
     apiNotice: document.querySelector("#api-notice"),
   };
 
@@ -28,6 +29,8 @@
   let activeCategory = "";
   let activeQuery = "";
   let activeSource = "";
+  let activeSourceType = "";
+  let openapiSources = index && Array.isArray(index.openapi_sources) ? index.openapi_sources : [];
 
   function getCategories(indexItems) {
     return [...new Set(indexItems.map((item) => item.category).filter(Boolean))]
@@ -84,6 +87,7 @@
     return items
       .filter((item) => !category || item.category === category)
       .filter((item) => !source || item.source_name === source)
+      .filter((item) => !activeSourceType || item.source_type === activeSourceType)
       .map((item) => {
         if (!phrase) {
           return { item, score: 1, snippet: createSnippet(item, []) };
@@ -168,7 +172,7 @@
     const results = search(activeQuery, activeCategory, activeSource);
     elements.searchSection.hidden = false;
     elements.resultTitle.textContent = activeSource
-      ? `RSS · ${activeSource}`
+      ? `${activeSourceType === "openapi" ? "OpenAPI" : "RSS"} · ${activeSource}`
       : `“${activeQuery}” 검색`;
     elements.resultCount.textContent = results.length > 20
       ? `${results.length}건 중 관련도 높은 20건을 표시합니다.`
@@ -188,6 +192,7 @@
     activeQuery = trimmed;
     activeCategory = "";
     activeSource = "";
+    activeSourceType = "";
     elements.input.value = trimmed;
     renderRssMenu();
     renderSearch();
@@ -195,6 +200,7 @@
 
   function browseSource(source) {
     activeSource = source;
+    activeSourceType = "rss";
     activeQuery = "";
     activeCategory = "";
     elements.input.value = "";
@@ -203,7 +209,7 @@
   }
 
   function renderRssMenu() {
-    const sources = [...new Set(items.map((item) => item.source_name).filter(Boolean))]
+    const sources = [...new Set(items.filter((item) => item.source_type !== "openapi").map((item) => item.source_name).filter(Boolean))]
       .map((sourceName) => {
         const sourceItems = items.filter((item) => item.source_name === sourceName);
         return {
@@ -249,6 +255,37 @@
     elements.rssMenu.replaceChildren(...groupNodes);
   }
 
+
+  function browseOpenApi(source) {
+    activeSource = source.title;
+    activeSourceType = "openapi";
+    activeQuery = "";
+    activeCategory = "";
+    elements.input.value = "";
+    renderRssMenu();
+    renderOpenApiMenu();
+    renderSearch();
+  }
+
+  function renderOpenApiMenu() {
+    if (!elements.openapiMenu) return;
+    const sources = openapiSources.length ? openapiSources : [...new Map(items.filter((item) => item.source_type === "openapi").map((item) => [item.api_id, { id: item.api_id, title: item.source_name, detail_url: item.canonical_url }])).values()];
+    elements.openapiMenu.replaceChildren(...sources.map((source) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = activeSourceType === "openapi" && activeSource === source.title ? "selected" : "";
+      const strong = document.createElement("strong");
+      strong.textContent = source.title;
+      const status = document.createElement("span");
+      const connected = items.some((item) => item.source_type === "openapi" && item.source_name === source.title);
+      status.textContent = connected ? "연동 중" : "연동 준비";
+      status.className = connected ? "api-connected" : "api-planned";
+      button.append(strong, status);
+      button.addEventListener("click", () => browseOpenApi(source));
+      return button;
+    }));
+  }
+
   function renderRecent() {
     const recent = [...items]
       .sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")))
@@ -278,11 +315,13 @@
     index = nextIndex;
     items = nextIndex.items;
     categories = getCategories(items);
+    openapiSources = Array.isArray(nextIndex.openapi_sources) ? nextIndex.openapi_sources : [];
     elements.input.disabled = false;
     elements.form.querySelector("button").disabled = false;
     elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
     renderRecent();
     renderRssMenu();
+    renderOpenApiMenu();
     if (activeQuery) renderSearch();
     if (activeSource) renderSearch();
   }
@@ -349,8 +388,10 @@
     activeQuery = "";
     activeCategory = "";
     activeSource = "";
+    activeSourceType = "";
     elements.input.value = "";
     renderRssMenu();
+    renderOpenApiMenu();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -365,5 +406,6 @@
     elements.form.querySelector("button").disabled = true;
   }
   renderRssMenu();
+  renderOpenApiMenu();
   refreshFromGitHub();
 })();
