@@ -17,6 +17,8 @@
     clear: document.querySelector("#clear-search"),
     recent: document.querySelector("#recent-list"),
     indexCount: document.querySelector("#index-count"),
+    rssMenu: document.querySelector("#rss-source-menu"),
+    apiNotice: document.querySelector("#api-notice"),
   };
 
   if (!index || !Array.isArray(index.items)) {
@@ -30,6 +32,7 @@
   let categories = getCategories(items);
   let activeCategory = "";
   let activeQuery = "";
+  let activeSource = "";
 
   function getCategories(indexItems) {
     return [...new Set(indexItems.map((item) => item.category).filter(Boolean))]
@@ -78,14 +81,18 @@
     return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
   }
 
-  function search(query, category) {
+  function search(query, category, source) {
     const phrase = normalize(query);
     const terms = [...new Set(phrase.split(" ").filter(Boolean))];
-    if (!phrase || !terms.length) return [];
+    if ((!phrase || !terms.length) && !source) return [];
 
     return items
       .filter((item) => !category || item.category === category)
+      .filter((item) => !source || item.source_name === source)
       .map((item) => {
+        if (!phrase) {
+          return { item, score: 1, snippet: createSnippet(item, []) };
+        }
         const title = normalize(item.title);
         const body = normalize(item.body_text);
         const attachment = normalize(item.attachment_text);
@@ -146,7 +153,10 @@
 
   function renderFilters() {
     elements.filters.replaceChildren();
-    ["", ...categories].forEach((category) => {
+    const availableCategories = activeSource
+      ? getCategories(items.filter((item) => item.source_name === activeSource))
+      : categories;
+    ["", ...availableCategories].forEach((category) => {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = category || "전체";
@@ -160,9 +170,11 @@
   }
 
   function renderSearch() {
-    const results = search(activeQuery, activeCategory);
+    const results = search(activeQuery, activeCategory, activeSource);
     elements.searchSection.hidden = false;
-    elements.resultTitle.textContent = `“${activeQuery}” 검색`;
+    elements.resultTitle.textContent = activeSource
+      ? `RSS · ${activeSource}`
+      : `“${activeQuery}” 검색`;
     elements.resultCount.textContent = results.length > 20
       ? `${results.length}건 중 관련도 높은 20건을 표시합니다.`
       : `${results.length}개의 관련 공개자료를 찾았습니다.`;
@@ -180,8 +192,60 @@
     }
     activeQuery = trimmed;
     activeCategory = "";
+    activeSource = "";
     elements.input.value = trimmed;
+    renderRssMenu();
     renderSearch();
+  }
+
+  function browseSource(source) {
+    activeSource = source;
+    activeQuery = "";
+    activeCategory = "";
+    elements.input.value = "";
+    renderRssMenu();
+    renderSearch();
+  }
+
+  function renderRssMenu() {
+    const sources = [...new Set(items.map((item) => item.source_name).filter(Boolean))]
+      .map((sourceName) => {
+        const sourceItems = items.filter((item) => item.source_name === sourceName);
+        return {
+          name: sourceName,
+          category: sourceItems[0]?.category || "기타",
+          count: sourceItems.length,
+        };
+      })
+      .sort((left, right) => left.category.localeCompare(right.category, "ko") || left.name.localeCompare(right.name, "ko"));
+    const groups = new Map();
+    sources.forEach((source) => {
+      if (!groups.has(source.category)) groups.set(source.category, []);
+      groups.get(source.category).push(source);
+    });
+
+    const groupNodes = [...groups.entries()].map(([category, groupSources]) => {
+      const group = document.createElement("section");
+      group.className = "rss-group";
+      appendTextElement(group, "h4", "", category);
+      const buttons = document.createElement("div");
+      buttons.className = "rss-button-grid";
+      groupSources.forEach((source) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = source.name === activeSource ? "selected" : "";
+        const label = document.createElement("strong");
+        label.textContent = source.name;
+        const count = document.createElement("span");
+        count.textContent = `${source.count}건`;
+        button.append(label, count);
+        button.addEventListener("click", () => browseSource(source.name));
+        buttons.appendChild(button);
+      });
+      group.appendChild(buttons);
+      return group;
+    });
+    elements.rssMenu.replaceChildren(...groupNodes);
   }
 
   function renderRecent() {
@@ -215,7 +279,9 @@
     categories = getCategories(items);
     elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
     renderRecent();
+    renderRssMenu();
     if (activeQuery) renderSearch();
+    if (activeSource) renderSearch();
   }
 
   function parseRemoteIndex(source) {
@@ -262,16 +328,26 @@
   document.querySelectorAll("[data-query]").forEach((button) => {
     button.addEventListener("click", () => runQuery(button.dataset.query || ""));
   });
+  document.querySelectorAll("[data-api-query]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const query = button.dataset.apiQuery || "";
+      elements.apiNotice.textContent = `“${button.querySelector("strong").textContent}” OpenAPI 직접 연동 전입니다. 현재 RSS·첨부자료에서 관련 내용을 검색합니다.`;
+      runQuery(query);
+    });
+  });
   elements.clear.addEventListener("click", () => {
     elements.searchSection.hidden = true;
     activeQuery = "";
     activeCategory = "";
+    activeSource = "";
     elements.input.value = "";
+    renderRssMenu();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   elements.status.textContent = `내장 자료 준비 완료 · GitHub 최신 자료 확인 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건`;
   elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
   renderRecent();
+  renderRssMenu();
   refreshFromGitHub();
 })();
