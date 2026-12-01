@@ -43,11 +43,20 @@
 
 ## 로컬 실행
 
+### PC
+
 1. 저장소의 ZIP 파일을 내려받아 압축을 풉니다.
 2. 루트의 `index.html`을 더블클릭합니다.
-3. 별도 설치, 로그인, 데이터베이스, 로컬 서버 없이 바로 검색합니다.
 
-`index.html`, `assets/`, `data/` 폴더는 같은 위치에 있어야 합니다. HTML은 실행 직후 GitHub의 최신 `data/search-index.js`를 확인하고 제목·본문·첨부파일 텍스트를 브라우저 안에서 검색합니다.
+### 스마트폰·태블릿
+
+1. GitHub의 코드 미리보기 화면이 아니라 `index.html` 파일을 기기에 다운로드합니다.
+2. 파일 앱에서 `index.html`을 선택해 Safari, Chrome 등 웹브라우저로 엽니다.
+3. 온라인이면 HTML 파일 하나만으로 최신 자료를 불러와 실행합니다.
+
+GitHub 화면에서 HTML 코드를 직접 열면 텍스트로 보일 수 있습니다. 반드시 파일을 먼저 다운로드한 뒤 웹브라우저로 여세요.
+
+`index.html`에는 CSS와 앱 JavaScript가 내장되어 있어 다른 화면 파일이 없어도 레이아웃과 메뉴가 유지됩니다. 실행 직후 GitHub의 최신 검색 색인을 확인하고 제목·본문·첨부파일 텍스트를 브라우저 안에서 검색합니다. 인터넷 없이 사용하려면 저장소 ZIP의 `data/` 폴더를 `index.html`과 함께 보관해야 합니다.
 
 RSS 메뉴는 실제 수집된 자료를 출처별로 바로 보여줍니다. OpenAPI 메뉴는 직접 연동 전까지 각 주제와 관련된 RSS·첨부자료 검색으로 연결되며, 연동 상태를 화면에 구분해 표시합니다.
 
@@ -82,9 +91,15 @@ RSS 수집:
 python3 -m worker.collect_rss
 ```
 
+화면 코드를 수정한 뒤 단일 HTML을 다시 생성하려면:
+
+```bash
+python3 tools/build_standalone_html.py
+```
+
 ## 운영 방식
 
-- 화면: `index.html` + 순수 CSS/JavaScript
+- 화면: CSS·JavaScript가 내장된 단일 `index.html`
 - 검색 데이터: GitHub의 `data/search-index.js`
 - 수집·문서 처리: GitHub Actions + Python 워커
 - 검색 접근: 로그인 없는 로컬 실행

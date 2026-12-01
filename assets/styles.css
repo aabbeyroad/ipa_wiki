@@ -56,6 +56,7 @@ nav a:hover { color: var(--blue); }
 .menu-type.planned { color: #8a5a00; }
 .menu-count { display: grid; place-items: center; min-width: 52px; height: 36px; padding: 0 10px; border-radius: 999px; color: var(--blue); background: #eaf3f8; font-size: .875rem; font-weight: 800; }
 .rss-source-menu { display: grid; gap: 20px; }
+.rss-source-menu .menu-loading { margin: 0; padding: 18px; border-radius: 10px; color: var(--muted); background: var(--surface); text-align: center; font-size: .875rem; }
 .rss-group h4 { margin: 0 0 8px; color: var(--muted); font-size: .8125rem; }
 .rss-button-grid, .openapi-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .rss-button-grid button, .openapi-menu button { min-height: 58px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface); text-align: left; }

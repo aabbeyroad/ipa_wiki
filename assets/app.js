@@ -3,7 +3,9 @@
 
   const REMOTE_INDEX_URL = "https://raw.githubusercontent.com/aabbeyroad/ipa_wiki/main/data/search-index.js";
   const INDEX_PREFIX = "window.IPA_SEARCH_INDEX = ";
-  let index = window.IPA_SEARCH_INDEX;
+  let index = window.IPA_SEARCH_INDEX && Array.isArray(window.IPA_SEARCH_INDEX.items)
+    ? window.IPA_SEARCH_INDEX
+    : null;
   const elements = {
     form: document.querySelector("#search-form"),
     input: document.querySelector("#search-input"),
@@ -21,14 +23,7 @@
     apiNotice: document.querySelector("#api-notice"),
   };
 
-  if (!index || !Array.isArray(index.items)) {
-    elements.status.textContent = "검색 색인을 불러오지 못했습니다. data/search-index.js 파일이 있는지 확인해 주세요.";
-    elements.status.classList.add("error");
-    elements.form.querySelector("button").disabled = true;
-    return;
-  }
-
-  let items = index.items;
+  let items = index ? index.items : [];
   let categories = getCategories(items);
   let activeCategory = "";
   let activeQuery = "";
@@ -245,6 +240,12 @@
       group.appendChild(buttons);
       return group;
     });
+    if (!groupNodes.length) {
+      const loading = document.createElement("p");
+      loading.className = "menu-loading";
+      loading.textContent = "GitHub에서 최신 RSS 목록을 불러오는 중입니다.";
+      groupNodes.push(loading);
+    }
     elements.rssMenu.replaceChildren(...groupNodes);
   }
 
@@ -277,6 +278,8 @@
     index = nextIndex;
     items = nextIndex.items;
     categories = getCategories(items);
+    elements.input.disabled = false;
+    elements.form.querySelector("button").disabled = false;
     elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
     renderRecent();
     renderRssMenu();
@@ -313,9 +316,15 @@
       elements.status.textContent = `온라인 최신 자료 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
     } catch (error) {
       elements.status.classList.remove("online", "error");
-      elements.status.classList.add("offline");
-      elements.status.textContent = `내장 자료 사용 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
-      console.info("GitHub 최신 색인을 불러오지 못해 내장 자료를 사용합니다.", error);
+      if (index) {
+        elements.status.classList.add("offline");
+        elements.status.textContent = `내장 자료 사용 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
+        console.info("GitHub 최신 색인을 불러오지 못해 내장 자료를 사용합니다.", error);
+      } else {
+        elements.status.classList.add("error");
+        elements.status.textContent = "최신 자료를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 HTML을 다시 열어 주세요.";
+        console.info("로컬 또는 GitHub 검색 색인을 불러오지 못했습니다.", error);
+      }
     } finally {
       window.clearTimeout(timeout);
     }
@@ -345,9 +354,16 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  elements.status.textContent = `내장 자료 준비 완료 · GitHub 최신 자료 확인 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건`;
-  elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
-  renderRecent();
+  if (index) {
+    elements.status.textContent = `내장 자료 준비 완료 · GitHub 최신 자료 확인 중 · 공개자료 ${index.item_count.toLocaleString("ko-KR")}건`;
+    elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
+    renderRecent();
+  } else {
+    elements.status.textContent = "단일 HTML 모드 · GitHub 최신 자료를 불러오는 중입니다.";
+    elements.indexCount.textContent = "최신 공개자료 확인 중";
+    elements.input.disabled = true;
+    elements.form.querySelector("button").disabled = true;
+  }
   renderRssMenu();
   refreshFromGitHub();
 })();

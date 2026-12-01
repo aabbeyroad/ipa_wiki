@@ -22,4 +22,9 @@ jobs:
           python -m pip install --requirement worker/requirements.txt
       - name: Test extractors
         run: python -m unittest discover -s worker/tests -v
+      - name: Verify standalone HTML
+        run: |
+          python tools/build_standalone_html.py --check
+          node --check assets/app.js
+          node tools/test_app.mjs
 
