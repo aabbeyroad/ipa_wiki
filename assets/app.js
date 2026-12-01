@@ -1,0 +1,224 @@
+(function () {
+  "use strict";
+
+  const index = window.IPA_SEARCH_INDEX;
+  const elements = {
+    form: document.querySelector("#search-form"),
+    input: document.querySelector("#search-input"),
+    status: document.querySelector("#data-status"),
+    searchSection: document.querySelector("#search"),
+    resultTitle: document.querySelector("#result-title"),
+    resultCount: document.querySelector("#result-count"),
+    results: document.querySelector("#search-results"),
+    empty: document.querySelector("#empty-state"),
+    filters: document.querySelector("#category-filter"),
+    clear: document.querySelector("#clear-search"),
+    recent: document.querySelector("#recent-list"),
+    indexCount: document.querySelector("#index-count"),
+  };
+
+  if (!index || !Array.isArray(index.items)) {
+    elements.status.textContent = "검색 색인을 불러오지 못했습니다. data/search-index.js 파일이 있는지 확인해 주세요.";
+    elements.status.classList.add("error");
+    elements.form.querySelector("button").disabled = true;
+    return;
+  }
+
+  const items = index.items;
+  const categories = [...new Set(items.map((item) => item.category).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "ko"));
+  let activeCategory = "";
+  let activeQuery = "";
+
+  function normalize(value) {
+    return String(value || "").toLocaleLowerCase("ko-KR").replace(/\s+/g, " ").trim();
+  }
+
+  function formatDate(value) {
+    return value ? String(value).slice(0, 10) : "날짜 없음";
+  }
+
+  function safeSourceUrl(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && ["icpa.or.kr", "www.icpa.or.kr"].includes(url.hostname)) {
+        return url.href;
+      }
+    } catch (_) {
+      // Invalid or non-web URLs are not rendered as links.
+    }
+    return "https://www.icpa.or.kr";
+  }
+
+  function appendTextElement(parent, tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    parent.appendChild(element);
+    return element;
+  }
+
+  function createSnippet(item, terms) {
+    const candidates = [item.body_text, item.attachment_text].filter(Boolean);
+    const text = candidates.find((candidate) => {
+      const normalized = normalize(candidate);
+      return terms.some((term) => normalized.includes(term));
+    }) || candidates[0] || "본문 미리보기가 없습니다.";
+    const lower = normalize(text);
+    const positions = terms.map((term) => lower.indexOf(term)).filter((position) => position >= 0);
+    const first = positions.length ? Math.min(...positions) : 0;
+    const start = Math.max(0, first - 70);
+    const end = Math.min(text.length, start + 220);
+    return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
+  }
+
+  function search(query, category) {
+    const phrase = normalize(query);
+    const terms = [...new Set(phrase.split(" ").filter(Boolean))];
+    if (!phrase || !terms.length) return [];
+
+    return items
+      .filter((item) => !category || item.category === category)
+      .map((item) => {
+        const title = normalize(item.title);
+        const body = normalize(item.body_text);
+        const attachment = normalize(item.attachment_text);
+        const metadata = normalize(`${item.source_name} ${item.category}`);
+        let score = 0;
+        if (title.includes(phrase)) score += 40;
+        if (body.includes(phrase)) score += 12;
+        if (attachment.includes(phrase)) score += 12;
+        terms.forEach((term) => {
+          if (title.includes(term)) score += 12;
+          if (metadata.includes(term)) score += 5;
+          if (body.includes(term)) score += 2;
+          if (attachment.includes(term)) score += 2;
+        });
+        return { item, score, snippet: createSnippet(item, terms) };
+      })
+      .filter((result) => result.score > 0)
+      .sort((left, right) => right.score - left.score ||
+        String(right.item.published_at || "").localeCompare(String(left.item.published_at || "")));
+  }
+
+  function renderResult(result) {
+    const item = result.item;
+    const article = document.createElement("article");
+    article.className = "search-result";
+
+    const meta = document.createElement("div");
+    meta.className = "result-meta";
+    appendTextElement(meta, "span", "category", item.category || "기타");
+    appendTextElement(meta, "span", "", item.source_name || "인천항만공사");
+    appendTextElement(meta, "time", "", formatDate(item.published_at));
+    article.appendChild(meta);
+
+    const heading = document.createElement("h3");
+    const link = document.createElement("a");
+    link.href = safeSourceUrl(item.canonical_url);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.title;
+    heading.appendChild(link);
+    article.appendChild(heading);
+    appendTextElement(article, "p", "snippet", result.snippet);
+
+    const footer = document.createElement("div");
+    footer.className = "result-footer";
+    const sourceLink = document.createElement("a");
+    sourceLink.href = safeSourceUrl(item.canonical_url);
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = "공식 원문 보기";
+    footer.appendChild(sourceLink);
+    if (Array.isArray(item.attachments) && item.attachments.length) {
+      appendTextElement(footer, "span", "", `첨부파일 ${item.attachments.length}개`);
+    }
+    article.appendChild(footer);
+    return article;
+  }
+
+  function renderFilters() {
+    elements.filters.replaceChildren();
+    ["", ...categories].forEach((category) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = category || "전체";
+      button.className = category === activeCategory ? "selected" : "";
+      button.addEventListener("click", () => {
+        activeCategory = category;
+        renderSearch();
+      });
+      elements.filters.appendChild(button);
+    });
+  }
+
+  function renderSearch() {
+    const results = search(activeQuery, activeCategory);
+    elements.searchSection.hidden = false;
+    elements.resultTitle.textContent = `“${activeQuery}” 검색`;
+    elements.resultCount.textContent = results.length > 20
+      ? `${results.length}건 중 관련도 높은 20건을 표시합니다.`
+      : `${results.length}개의 관련 공개자료를 찾았습니다.`;
+    elements.results.replaceChildren(...results.slice(0, 20).map(renderResult));
+    elements.empty.hidden = results.length !== 0;
+    renderFilters();
+    elements.searchSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function runQuery(query) {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      elements.input.focus();
+      return;
+    }
+    activeQuery = trimmed;
+    activeCategory = "";
+    elements.input.value = trimmed;
+    renderSearch();
+  }
+
+  function renderRecent() {
+    const recent = [...items]
+      .sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")))
+      .slice(0, 5);
+    const nodes = recent.map((item) => {
+      const article = document.createElement("article");
+      article.className = "recent-item";
+      appendTextElement(article, "span", "recent-category", item.category || "기타");
+      const content = document.createElement("div");
+      const title = document.createElement("h3");
+      const link = document.createElement("a");
+      link.href = safeSourceUrl(item.canonical_url);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = item.title;
+      title.appendChild(link);
+      content.appendChild(title);
+      appendTextElement(content, "p", "", (item.body_text || "공식 원문에서 자세한 내용을 확인하세요.").slice(0, 120));
+      article.appendChild(content);
+      appendTextElement(article, "time", "", formatDate(item.published_at));
+      return article;
+    });
+    elements.recent.replaceChildren(...nodes);
+  }
+
+  elements.form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runQuery(elements.input.value);
+  });
+  document.querySelectorAll("[data-query]").forEach((button) => {
+    button.addEventListener("click", () => runQuery(button.dataset.query || ""));
+  });
+  elements.clear.addEventListener("click", () => {
+    elements.searchSection.hidden = true;
+    activeQuery = "";
+    activeCategory = "";
+    elements.input.value = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  elements.status.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 · 최신 게시일 ${formatDate(index.latest_published_at)}`;
+  elements.indexCount.textContent = `공개자료 ${index.item_count.toLocaleString("ko-KR")}건 색인`;
+  renderRecent();
+})();

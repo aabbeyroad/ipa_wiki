@@ -34,12 +34,12 @@ jobs:
           cache-dependency-path: worker/requirements.txt
       - run: python -m pip install --requirement worker/requirements.txt
       - name: Build static search index
-        run: python -m worker.build_search_index --output data/search-index.json
+        run: python -m worker.build_search_index --output data/search-index.js
       - name: Commit changed index
         run: |
           git config user.name "ipa-wiki-bot"
           git config user.email "ipa-wiki-bot@users.noreply.github.com"
-          git add data/search-index.json
+          git add data/search-index.js
           git diff --cached --quiet || git commit -m "data: refresh public search index"
           git push
 
@@ -61,12 +61,12 @@ jobs:
           sudo apt-get install --yes tesseract-ocr tesseract-ocr-kor
           python -m pip install --requirement worker/requirements.txt
       - name: Rebuild index with attachments
-        run: python -m worker.build_search_index --include-attachments --output data/search-index.json
+        run: python -m worker.build_search_index --include-attachments --output data/search-index.js
       - name: Commit changed attachment index
         run: |
           git config user.name "ipa-wiki-bot"
           git config user.email "ipa-wiki-bot@users.noreply.github.com"
-          git add data/search-index.json
+          git add data/search-index.js
           git diff --cached --quiet || git commit -m "data: refresh attachment index"
           git push
 

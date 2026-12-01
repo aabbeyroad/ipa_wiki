@@ -7,6 +7,8 @@ from pathlib import Path
 from worker.rss import collect_sources, load_sources
 from worker.attachments import enrich_items_with_attachments
 
+JS_PREFIX = "window.IPA_SEARCH_INDEX = "
+
 
 def build_index(
     config: Path, previous_path: Path | None = None, *, include_attachments: bool = False
@@ -18,7 +20,7 @@ def build_index(
 
     previous_by_url: dict[str, dict[str, object]] = {}
     if previous_path and previous_path.is_file():
-        previous = json.loads(previous_path.read_text(encoding="utf-8"))
+        previous = read_index(previous_path)
         previous_by_url = {item["canonical_url"]: item for item in previous.get("items", [])}
 
     indexed_items: list[dict[str, object]] = []
@@ -50,19 +52,32 @@ def build_index(
     }
 
 
+def read_index(path: Path) -> dict[str, object]:
+    payload = path.read_text(encoding="utf-8").strip()
+    if path.suffix.lower() == ".js":
+        if not payload.startswith(JS_PREFIX) or not payload.endswith(";"):
+            raise ValueError(f"알 수 없는 JavaScript 색인 형식입니다: {path}")
+        payload = payload[len(JS_PREFIX):-1]
+    return json.loads(payload)
+
+
+def write_index(path: Path, index: dict[str, object]) -> None:
+    serialized = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
+    if path.suffix.lower() == ".js":
+        serialized = f"{JS_PREFIX}{serialized};"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(serialized + "\n", encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="DB 없는 IPA WIKI 정적 검색 색인 생성기")
     parser.add_argument("--config", type=Path, default=Path("config/rss-sources.yaml"))
-    parser.add_argument("--output", type=Path, default=Path("data/search-index.json"))
+    parser.add_argument("--output", type=Path, default=Path("data/search-index.js"))
     parser.add_argument("--include-attachments", action="store_true")
     args = parser.parse_args()
 
     index = build_index(args.config, args.output, include_attachments=args.include_attachments)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n",
-        encoding="utf-8",
-    )
+    write_index(args.output, index)
     print(json.dumps({
         "status": "ok",
         "items": index["item_count"],

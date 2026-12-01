@@ -1,6 +1,6 @@
 # IPA WIKI
 
-인천항과 인천항만공사의 공개 정보를 빠르게 검색하고 원문 출처를 확인할 수 있는 웹 애플리케이션입니다.
+인천항과 인천항만공사의 공개 정보를 빠르게 검색하고 원문 출처를 확인할 수 있는 로컬 HTML 애플리케이션입니다.
 
 ## MVP 원칙
 
@@ -37,22 +37,30 @@
 
 ## 현재 상태
 
-Next.js 기반 검색 화면과 GitHub에 저장되는 정적 공개자료 색인을 구현했습니다.
+설치나 서버 없이 실행되는 정적 HTML 검색 화면과 GitHub에서 자동 갱신되는 공개자료 색인을 구현했습니다.
 
 ## 로컬 실행
 
-```bash
-npm install
-npm run dev
-```
+1. 저장소의 ZIP 파일을 내려받아 압축을 풉니다.
+2. 루트의 `index.html`을 더블클릭합니다.
+3. 별도 설치, 로그인, 데이터베이스, 로컬 서버 없이 바로 검색합니다.
 
-브라우저에서 `http://localhost:3000`을 엽니다. 별도 데이터베이스 없이 `data/search-index.json`을 검색합니다.
+`index.html`, `assets/`, `data/` 폴더는 같은 위치에 있어야 합니다. HTML은 `data/search-index.js`에 포함된 제목·본문·첨부파일 텍스트를 브라우저 안에서 검색합니다.
+
+## 자료 자동 갱신과 로컬 반영
+
+GitHub Actions가 공식 RSS 16종을 매시간 17분에 확인하고, 첨부파일을 매일 03:30 KST에 다시 처리합니다. 자료가 바뀐 경우에만 `data/search-index.js`를 자동 커밋합니다.
+
+이미 내려받은 로컬 파일은 브라우저가 자동으로 덮어쓸 수 없습니다. 최신 자료를 보려면 다음 중 하나를 수행합니다.
+
+- Git으로 받은 경우 `git pull`
+- ZIP으로 받은 경우 GitHub에서 최신 ZIP을 다시 내려받아 압축 해제
 
 첨부파일 추출 워커 테스트:
 
 ```bash
 python3 -m pip install -r worker/requirements.txt
-npm run test:worker
+python3 -m unittest discover -s worker/tests -v
 ```
 
 개별 파일 추출:
@@ -65,15 +73,15 @@ python3 -m worker.extract ./sample.xlsx --text
 RSS 수집:
 
 ```bash
-npm run collect:rss
+python3 -m worker.collect_rss
 ```
 
-자동 수집 일정은 RSS 매시간 17분, 첨부파일 재처리 매일 03:30 KST입니다. 자료가 바뀐 경우에만 GitHub 검색 색인을 커밋합니다.
+## 운영 방식
 
-## 배포 방향
-
-- 웹/API: Vercel
-- 검색 데이터: GitHub의 정적 JSON 색인
-- 검색 접근: 로그인 없는 공개 서비스
+- 화면: `index.html` + 순수 CSS/JavaScript
+- 검색 데이터: GitHub의 `data/search-index.js`
+- 수집·문서 처리: GitHub Actions + Python 워커
+- 검색 접근: 로그인 없는 로컬 실행
+- Vercel·Supabase·Node.js: 사용하지 않음
 - AI 질의응답: 검색 MVP 품질 검증 후 별도 단계에서 재검토
 

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from worker.build_search_index import build_index
+from worker.build_search_index import build_index, read_index, write_index
 from worker.rss import FeedItem, FeedSource
 
 
@@ -38,6 +38,15 @@ class BuildSearchIndexTests(unittest.TestCase):
         item = result["items"][0]
         self.assertEqual(item["attachment_text"], "첨부 본문")
         self.assertEqual(item["attachments"][0]["file_name"], "자료.hwp")
+
+    def test_round_trips_browser_javascript_index(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "search-index.js"
+            expected = {"item_count": 1, "items": [{"title": "인천항"}]}
+            write_index(path, expected)
+            result = read_index(path)
+
+        self.assertEqual(result, expected)
 
 
 if __name__ == "__main__":
